@@ -1,0 +1,15 @@
+langgraph>=0.2.0
+langgraph-supervisor>=0.0.30
+langchain>=0.3.0
+langchain-openai>=0.2.0
+fastapi>=0.115.0
+uvicorn>=0.32.0
+firebase-admin>=6.5.0
+pydantic>=2.9.0
+pydantic-settings>=2.5.0
+python-dotenv>=1.0.0
+kaggle>=1.6.0              # NEW
+pandas>=2.2.0              # NEW
+numpy>=1.26.0              # NEW
+scikit-learn>=1.4.0        # NEW - for objection classification
+openpyxl>=3.1.0            # NEW - for Excel file processing

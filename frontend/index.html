@@ -1,0 +1,969 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Closer AI - Multi-Agent Sales Assistant</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="style.css">
+    <style>
+        :root {
+            --primary: #4361ee;
+            --secondary: #3f37c9;
+            --success: #4cc9f0;
+            --dark: #1d3557;
+            --light: #f8f9fa;
+            --danger: #e63946;
+            --warning: #fca311;
+            --info: #a8dadc;
+            --gradient-start: #4361ee;
+            --gradient-end: #3a0ca3;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #f5f7fa 0%, #e4edf5 100%);
+            color: #333;
+            line-height: 1.6;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        header {
+            background: linear-gradient(135deg, var(--gradient-start) 0%, var(--gradient-end) 100%);
+            color: white;
+            padding: 1rem 0;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .logo i {
+            font-size: 2rem;
+        }
+
+        .logo h1 {
+            font-size: 1.8rem;
+            font-weight: 700;
+        }
+
+        nav ul {
+            display: flex;
+            list-style: none;
+            gap: 25px;
+        }
+
+        nav a {
+            color: white;
+            text-decoration: none;
+            font-weight: 500;
+            padding: 8px 12px;
+            border-radius: 4px;
+            transition: all 0.3s ease;
+        }
+
+        nav a:hover {
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        .hero {
+            padding: 5rem 0;
+            text-align: center;
+            background: linear-gradient(rgba(67, 97, 238, 0.1), rgba(58, 12, 163, 0.1));
+        }
+
+        .hero h2 {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+            color: var(--dark);
+        }
+
+        .hero p {
+            font-size: 1.2rem;
+            max-width: 800px;
+            margin: 0 auto 2rem;
+            color: #555;
+        }
+
+        .cta-button {
+            display: inline-block;
+            background: linear-gradient(135deg, var(--gradient-start) 0%, var(--gradient-end) 100%);
+            color: white;
+            padding: 15px 30px;
+            border-radius: 50px;
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 1.1rem;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(67, 97, 238, 0.3);
+            border: none;
+            cursor: pointer;
+        }
+
+        .cta-button:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 20px rgba(67, 97, 238, 0.4);
+        }
+
+        .section {
+            padding: 5rem 0;
+        }
+
+        .section-title {
+            text-align: center;
+            margin-bottom: 3rem;
+        }
+
+        .section-title h2 {
+            font-size: 2.5rem;
+            color: var(--dark);
+            margin-bottom: 1rem;
+        }
+
+        .section-title p {
+            font-size: 1.1rem;
+            color: #666;
+            max-width: 700px;
+            margin: 0 auto;
+        }
+
+        .features {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 30px;
+            margin-top: 2rem;
+        }
+
+        .feature-card {
+            background: white;
+            border-radius: 15px;
+            padding: 2rem;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.05);
+            transition: all 0.3s ease;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .feature-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.1);
+        }
+
+        .feature-icon {
+            font-size: 3rem;
+            margin-bottom: 1.5rem;
+            color: var(--primary);
+        }
+
+        .feature-card h3 {
+            font-size: 1.5rem;
+            margin-bottom: 1rem;
+            color: var(--dark);
+        }
+
+        .agents {
+            background: linear-gradient(135deg, #e0f7fa 0%, #f8f9fa 100%);
+        }
+
+        .agent-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 30px;
+            margin-top: 2rem;
+        }
+
+        .agent-card {
+            background: white;
+            border-radius: 15px;
+            padding: 2rem;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.05);
+            text-align: center;
+            transition: all 0.3s ease;
+        }
+
+        .agent-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.1);
+        }
+
+        .agent-icon {
+            font-size: 2.5rem;
+            margin-bottom: 1rem;
+            color: var(--secondary);
+        }
+
+        .agent-card h3 {
+            font-size: 1.4rem;
+            margin-bottom: 1rem;
+            color: var(--dark);
+        }
+
+        .chat-interface {
+            background: white;
+            border-radius: 15px;
+            padding: 2rem;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.05);
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .chat-messages {
+            height: 400px;
+            overflow-y: auto;
+            padding: 1rem;
+            border: 1px solid #eee;
+            border-radius: 10px;
+            margin-bottom: 1rem;
+            background: #f8f9fa;
+        }
+
+        .message {
+            padding: 1rem;
+            margin-bottom: 1rem;
+            border-radius: 10px;
+            max-width: 80%;
+        }
+
+        .user-message {
+            background: var(--primary);
+            color: white;
+            margin-left: auto;
+        }
+
+        .agent-message {
+            background: #e9ecef;
+            color: #333;
+        }
+
+        .chat-input {
+            display: flex;
+            gap: 10px;
+        }
+
+        .chat-input input {
+            flex: 1;
+            padding: 1rem;
+            border: 1px solid #ddd;
+            border-radius: 50px;
+            font-size: 1rem;
+        }
+
+        .chat-input button {
+            background: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 50px;
+            padding: 0 1.5rem;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .chat-input button:hover {
+            background: var(--secondary);
+        }
+
+        .data-dashboard {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 30px;
+            margin-top: 2rem;
+        }
+
+        .data-card {
+            background: white;
+            border-radius: 15px;
+            padding: 2rem;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.05);
+        }
+
+        .data-card h3 {
+            font-size: 1.3rem;
+            margin-bottom: 1rem;
+            color: var(--dark);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .data-card h3 i {
+            color: var(--primary);
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+            margin-top: 1rem;
+        }
+
+        .stat {
+            background: #f8f9fa;
+            padding: 1rem;
+            border-radius: 10px;
+            text-align: center;
+        }
+
+        .stat-value {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--primary);
+        }
+
+        .stat-label {
+            font-size: 0.9rem;
+            color: #666;
+        }
+
+        .test-scenarios {
+            background: linear-gradient(135deg, #e0f7fa 0%, #f8f9fa 100%);
+        }
+
+        .scenario-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 30px;
+            margin-top: 2rem;
+        }
+
+        .scenario-card {
+            background: white;
+            border-radius: 15px;
+            padding: 2rem;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.05);
+            transition: all 0.3s ease;
+        }
+
+        .scenario-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.1);
+        }
+
+        .scenario-card h3 {
+            font-size: 1.3rem;
+            margin-bottom: 1rem;
+            color: var(--dark);
+        }
+
+        .scenario-card p {
+            margin-bottom: 1rem;
+            color: #555;
+        }
+
+        .scenario-meta {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.9rem;
+            color: #666;
+            margin-top: 1rem;
+            padding-top: 1rem;
+            border-top: 1px solid #eee;
+        }
+
+        footer {
+            background: var(--dark);
+            color: white;
+            padding: 3rem 0 2rem;
+            text-align: center;
+        }
+
+        .footer-content {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 30px;
+            text-align: left;
+            margin-bottom: 2rem;
+        }
+
+        .footer-section h3 {
+            font-size: 1.3rem;
+            margin-bottom: 1rem;
+        }
+
+        .footer-section ul {
+            list-style: none;
+        }
+
+        .footer-section ul li {
+            margin-bottom: 0.5rem;
+        }
+
+        .footer-section a {
+            color: #ddd;
+            text-decoration: none;
+            transition: all 0.3s ease;
+        }
+
+        .footer-section a:hover {
+            color: var(--success);
+        }
+
+        .copyright {
+            padding-top: 2rem;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            font-size: 0.9rem;
+            color: #aaa;
+        }
+
+        @media (max-width: 768px) {
+            .header-content {
+                flex-direction: column;
+                gap: 15px;
+            }
+
+            nav ul {
+                flex-wrap: wrap;
+                justify-content: center;
+            }
+
+            .hero h2 {
+                font-size: 2.2rem;
+            }
+
+            .hero p {
+                font-size: 1rem;
+            }
+        }
+
+        .status-indicator {
+            display: inline-block;
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            margin-right: 8px;
+        }
+
+        .status-active {
+            background: #4ade80;
+        }
+
+        .status-inactive {
+            background: #f87171;
+        }
+
+        .api-status {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            margin-top: 1rem;
+            padding: 0.5rem 1rem;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 50px;
+            font-size: 0.9rem;
+        }
+
+        .loading {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid rgba(255,255,255,.3);
+            border-radius: 50%;
+            border-top-color: #fff;
+            animation: spin 1s ease-in-out infinite;
+            margin-right: 10px;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .conversation-stage {
+            display: inline-block;
+            padding: 5px 10px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            margin-left: 10px;
+        }
+
+        .stage-greeting { background: #e0f7fa; color: #006064; }
+        .stage-discovery { background: #e8f5e9; color: #2e7d32; }
+        .stage-problem { background: #fff8e1; color: #f57f17; }
+        .stage-implication { background: #fce4ec; color: #c2185b; }
+        .stage-needs { background: #e3f2fd; color: #1565c0; }
+        .stage-recommendation { background: #f3e5f5; color: #6a1b9a; }
+        .stage-closing { background: #fff3e0; color: #ef6c00; }
+    </style>
+</head>
+<body>
+    <div class="notification" id="notification"></div>
+    
+    <header>
+        <div class="container header-content">
+            <div class="logo">
+                <i class="fas fa-robot"></i>
+                <h1>Closer AI</h1>
+            </div>
+            <nav>
+                <ul>
+                    <li><a href="#features">Features</a></li>
+                    <li><a href="#agents">Agents</a></li>
+                    <li><a href="#demo">Demo</a></li>
+                    <li><a href="#data">Data</a></li>
+                    <li><a href="#scenarios">Scenarios</a></li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+
+    <section class="hero">
+        <div class="container">
+            <h2 class="gradient-text">Multi-Agent AI Sales Assistant</h2>
+            <p>Leveraging the SPIN selling methodology with LangGraph orchestration to create intelligent, context-aware sales conversations that understand customer needs and provide personalized recommendations.</p>
+            <a href="#demo" class="cta-button pulse">Try the Demo</a>
+            <div class="api-status">
+                <span class="status-indicator status-active"></span>
+                <span>API Status: Operational</span>
+            </div>
+        </div>
+    </section>
+
+    <section id="features" class="section">
+        <div class="container">
+            <div class="section-title">
+                <h2>Key Features</h2>
+                <p>Closer AI combines advanced AI technologies with proven sales methodologies to create a powerful sales assistant.</p>
+            </div>
+            <div class="features">
+                <div class="feature-card feature-highlight">
+                    <div class="feature-icon">
+                        <i class="fas fa-comments"></i>
+                    </div>
+                    <h3>SPIN Selling Framework</h3>
+                    <p>Implements Situation, Problem, Implication, and Need-payoff methodology to guide customers through the buying journey.</p>
+                </div>
+                <div class="feature-card feature-highlight">
+                    <div class="feature-icon">
+                        <i class="fas fa-brain"></i>
+                    </div>
+                    <h3>Multi-Agent Architecture</h3>
+                    <p>Specialized agents for discovery, objection handling, and product recommendations working in harmony.</p>
+                </div>
+                <div class="feature-card feature-highlight">
+                    <div class="feature-icon">
+                        <i class="fas fa-database"></i>
+                    </div>
+                    <h3>Real-time State Management</h3>
+                    <p>Firebase-powered session persistence to maintain conversation context across interactions.</p>
+                </div>
+                <div class="feature-card feature-highlight">
+                    <div class="feature-icon">
+                        <i class="fas fa-search"></i>
+                    </div>
+                    <h3>Intelligent Recommendations</h3>
+                    <p>Advanced product matching based on customer needs, budget, and preferences.</p>
+                </div>
+                <div class="feature-card feature-highlight">
+                    <div class="feature-icon">
+                        <i class="fas fa-shield-alt"></i>
+                    </div>
+                    <h3>Objection Handling</h3>
+                    <p>Trained techniques to overcome common sales objections with empathy and solutions.</p>
+                </div>
+                <div class="feature-card feature-highlight">
+                    <div class="feature-icon">
+                        <i class="fas fa-chart-line"></i>
+                    </div>
+                    <h3>Conversation Analytics</h3>
+                    <p>Detailed insights into conversation patterns, effectiveness, and improvement opportunities.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="agents" class="section agents">
+        <div class="container">
+            <div class="section-title">
+                <h2>Specialized Agents</h2>
+                <p>Each agent is designed with a specific role in the sales conversation process.</p>
+            </div>
+            <div class="agent-cards">
+                <div class="agent-card">
+                    <div class="agent-icon">
+                        <i class="fas fa-user-friends"></i>
+                    </div>
+                    <h3>Discovery Agent</h3>
+                    <p>Conducts initial prospect research and qualification through targeted questioning.</p>
+                </div>
+                <div class="agent-card">
+                    <div class="agent-icon">
+                        <i class="fas fa-user-tie"></i>
+                    </div>
+                    <h3>Master Agent</h3>
+                    <p>Orchestrates the overall conversation flow and delegates tasks to specialized agents.</p>
+                </div>
+                <div class="agent-card">
+                    <div class="agent-icon">
+                        <i class="fas fa-handshake"></i>
+                    </div>
+                    <h3>Objection Handler</h3>
+                    <p>Addresses and overcomes sales objections with trained responses and solutions.</p>
+                </div>
+                <div class="agent-card">
+                    <div class="agent-icon">
+                        <i class="fas fa-box-open"></i>
+                    </div>
+                    <h3>Recommendation Agent</h3>
+                    <p>Suggests relevant products based on prospect needs and preferences.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="demo" class="section">
+        <div class="container">
+            <div class="section-title">
+                <h2>Interactive Demo</h2>
+                <p>Experience the Closer AI sales assistant in action. Start a conversation below!</p>
+            </div>
+            <div class="chat-interface">
+                <div class="chat-messages" id="chat-messages">
+                    <div class="message agent-message">
+                        <strong>Sales Assistant:</strong> Hello! I'm your AI sales assistant powered by the SPIN selling methodology. How can I help you today?
+                        <span class="conversation-stage stage-greeting">GREETING</span>
+                    </div>
+                </div>
+                <div class="chat-input">
+                    <input type="text" id="user-input" placeholder="Type your message here...">
+                    <button id="send-button"><i class="fas fa-paper-plane"></i> Send</button>
+                </div>
+                <div style="margin-top: 15px; font-size: 0.9rem; color: #666;">
+                    <p><strong>Session ID:</strong> <span id="session-id">Not started</span></p>
+                    <p><strong>Current Stage:</strong> <span id="current-stage">GREETING</span></p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="data" class="section">
+        <div class="container">
+            <div class="section-title">
+                <h2>Data Dashboard</h2>
+                <p>Insights into the training data and system capabilities.</p>
+            </div>
+            <div class="data-dashboard">
+                <div class="data-card">
+                    <h3><i class="fas fa-box"></i> Product Catalog</h3>
+                    <div class="stats">
+                        <div class="stat">
+                            <div class="stat-value">10,000+</div>
+                            <div class="stat-label">Products</div>
+                        </div>
+                        <div class="stat">
+                            <div class="stat-value">₹200 - ₹145,000</div>
+                            <div class="stat-label">Price Range</div>
+                        </div>
+                        <div class="stat">
+                            <div class="stat-value">10+</div>
+                            <div class="stat-label">Categories</div>
+                        </div>
+                        <div class="stat">
+                            <div class="stat-value">4.35/5</div>
+                            <div class="stat-label">Avg Rating</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="data-card">
+                    <h3><i class="fas fa-comments"></i> Conversation Data</h3>
+                    <div class="stats">
+                        <div class="stat">
+                            <div class="stat-value">31,099</div>
+                            <div class="stat-label">Conversations</div>
+                        </div>
+                        <div class="stat">
+                            <div class="stat-value">13,753</div>
+                            <div class="stat-label">Questions</div>
+                        </div>
+                        <div class="stat">
+                            <div class="stat-value">26.84</div>
+                            <div class="stat-label">Avg Words</div>
+                        </div>
+                        <div class="stat">
+                            <div class="stat-value">44%</div>
+                            <div class="stat-label">Question Rate</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="data-card">
+                    <h3><i class="fas fa-graduation-cap"></i> Training Data</h3>
+                    <div class="stats">
+                        <div class="stat">
+                            <div class="stat-value">500</div>
+                            <div class="stat-label">Objections</div>
+                        </div>
+                        <div class="stat">
+                            <div class="stat-value">200</div>
+                            <div class="stat-label">SPIN Examples</div>
+                        </div>
+                        <div class="stat">
+                            <div class="stat-value">5</div>
+                            <div class="stat-label">Test Scenarios</div>
+                        </div>
+                        <div class="stat">
+                            <div class="stat-value">GPT-4o</div>
+                            <div class="stat-label">AI Model</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="scenarios" class="section test-scenarios">
+        <div class="container">
+            <div class="section-title">
+                <h2>Test Scenarios</h2>
+                <p>Comprehensive evaluation scenarios designed to test different aspects of the AI sales assistant.</p>
+            </div>
+            <div class="scenario-cards">
+                <div class="scenario-card">
+                    <h3>Perfect Happy Path</h3>
+                    <p>Customer with clear needs, budget, and urgency looking for a collaboration tool.</p>
+                    <div class="scenario-meta">
+                        <span><i class="fas fa-users"></i> 15 people</span>
+                        <span><i class="fas fa-dollar-sign"></i> $300/month</span>
+                    </div>
+                </div>
+                <div class="scenario-card">
+                    <h3>Price Objection Handling</h3>
+                    <p>Budget-constrained customer who thinks the solution is too expensive.</p>
+                    <div class="scenario-meta">
+                        <span><i class="fas fa-users"></i> 5 people</span>
+                        <span><i class="fas fa-dollar-sign"></i> $100/month</span>
+                    </div>
+                </div>
+                <div class="scenario-card">
+                    <h3>Context Switching Challenge</h3>
+                    <p>Customer asking about multiple different products in a single conversation.</p>
+                    <div class="scenario-meta">
+                        <span><i class="fas fa-users"></i> 25 people</span>
+                        <span><i class="fas fa-cogs"></i> Multiple needs</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <footer>
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-section">
+                    <h3>Closer AI</h3>
+                    <p>Advanced multi-agent AI system designed to assist sales professionals with the SPIN selling methodology.</p>
+                </div>
+                <div class="footer-section">
+                    <h3>Quick Links</h3>
+                    <ul>
+                        <li><a href="#features">Features</a></li>
+                        <li><a href="#agents">Agents</a></li>
+                        <li><a href="#demo">Demo</a></li>
+                        <li><a href="#data">Data</a></li>
+                    </ul>
+                </div>
+                <div class="footer-section">
+                    <h3>Resources</h3>
+                    <ul>
+                        <li><a href="http://localhost:8000/docs" target="_blank">API Documentation</a></li>
+                        <li><a href="http://localhost:8000/redoc" target="_blank">ReDoc Documentation</a></li>
+                        <li><a href="#">GitHub Repository</a></li>
+                        <li><a href="#">User Guide</a></li>
+                    </ul>
+                </div>
+            </div>
+            <div class="copyright">
+                <p>&copy; 2025 Closer AI. All rights reserved.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // Global variables
+        let sessionId = null;
+        let userId = 'user_' + Math.random().toString(36).substr(2, 9);
+        let currentStage = 'GREETING';
+
+        // DOM elements
+        const chatMessages = document.getElementById('chat-messages');
+        const userInput = document.getElementById('user-input');
+        const sendButton = document.getElementById('send-button');
+        const sessionIdElement = document.getElementById('session-id');
+        const currentStageElement = document.getElementById('current-stage');
+        const notification = document.getElementById('notification');
+
+        // Show notification
+        function showNotification(message, type = 'info') {
+            notification.textContent = message;
+            notification.className = `notification ${type} show`;
+            
+            setTimeout(() => {
+                notification.classList.remove('show');
+            }, 3000);
+        }
+
+        // Add message to chat
+        function addMessage(message, isUser = false, stage = null) {
+            const messageDiv = document.createElement('div');
+            messageDiv.className = `message ${isUser ? 'user-message' : 'agent-message'}`;
+            
+            let stageTag = '';
+            if (stage) {
+                const stageClass = `stage-${stage.toLowerCase()}`;
+                stageTag = `<span class="conversation-stage ${stageClass}">${stage}</span>`;
+            }
+            
+            messageDiv.innerHTML = `<strong>${isUser ? 'You' : 'Sales Assistant'}:</strong> ${message}${stageTag}`;
+            chatMessages.appendChild(messageDiv);
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+        }
+
+        // Update session info display
+        function updateSessionInfo() {
+            sessionIdElement.textContent = sessionId || 'Not started';
+            currentStageElement.textContent = currentStage;
+            currentStageElement.className = `stage-${currentStage.toLowerCase()}`;
+        }
+
+        // Send message to API
+        async function sendToAPI(message) {
+            const apiUrl = 'http://localhost:8000/chat';
+            
+            // Show loading indicator
+            sendButton.innerHTML = '<span class="loading"></span> Sending...';
+            sendButton.disabled = true;
+            
+            try {
+                const requestBody = {
+                    user_id: userId,
+                    message: message
+                };
+                
+                // Include session ID if we have one
+                if (sessionId) {
+                    requestBody.session_id = sessionId;
+                }
+                
+                const response = await fetch(apiUrl, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(requestBody)
+                });
+                
+                if (!response.ok) {
+                    const errorData = await response.json();
+                    throw new Error(errorData.detail || `API error: ${response.status}`);
+                }
+                
+                const data = await response.json();
+                
+                // Update session info
+                sessionId = data.session_id;
+                currentStage = data.current_stage;
+                updateSessionInfo();
+                
+                // Add agent response to chat
+                addMessage(data.response, false, data.current_stage);
+                
+                // Show success notification
+                showNotification('Message sent successfully!', 'success');
+                
+            } catch (error) {
+                console.error('Error sending message to API:', error);
+                addMessage("Sorry, I'm having trouble connecting to the server. Please try again.", false);
+                showNotification('Error: ' + error.message, 'error');
+            } finally {
+                // Reset button
+                sendButton.innerHTML = '<i class="fas fa-paper-plane"></i> Send';
+                sendButton.disabled = false;
+                userInput.focus();
+            }
+        }
+
+        // Handle user sending a message
+        function sendMessage() {
+            const message = userInput.value.trim();
+            if (message) {
+                // Add user message to chat
+                addMessage(message, true);
+                userInput.value = '';
+                
+                // Send to API
+                sendToAPI(message);
+            }
+        }
+
+        // Event listeners
+        sendButton.addEventListener('click', sendMessage);
+        userInput.addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                sendMessage();
+            }
+        });
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', function() {
+            updateSessionInfo();
+            
+            // Show welcome notification
+            showNotification('Welcome to Closer AI Demo!', 'info');
+            
+            // Fetch system info
+            fetch('http://localhost:8000/info')
+                .then(response => response.json())
+                .then(data => {
+                    console.log('System info loaded:', data);
+                })
+                .catch(error => {
+                    console.error('Error fetching system info:', error);
+                });
+
+            // Fetch data summary
+            fetch('http://localhost:8000/test/data-summary')
+                .then(response => response.json())
+                .then(data => {
+                    console.log('Data summary loaded:', data);
+                    
+                    // Update the dashboard with actual data if available
+                    if (data.products) {
+                        document.querySelector('.stat-value:nth-child(1)').textContent = data.products.total || '10,000+';
+                    }
+                    if (data.conversations) {
+                        document.querySelector('.stat-value:nth-child(5)').textContent = data.conversations.total || '31,099';
+                        document.querySelector('.stat-value:nth-child(7)').textContent = data.conversations.questions || '13,753';
+                    }
+                })
+                .catch(error => {
+                    console.error('Error fetching data summary:', error);
+                });
+        });
+    </script>
+    <script src="script.js"></script>
+</body>
+</html>
